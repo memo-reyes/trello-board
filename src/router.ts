@@ -1,15 +1,24 @@
-import { createMemoryHistory, createRouter, type RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
+import TaskView from './views/TaskView.vue'
 import BoardView from './views/BoardView.vue'
 
 const routes: RouteRecordRaw[] = [
     {
         path: '/',
-        component: BoardView
+        name: 'board',
+        component: BoardView,
+        children: [
+            {
+                path: 'task/:id',
+                name: 'task',
+                component: TaskView
+            }
+        ]
     }
 ];
 
 export const router = createRouter({
-    history: createMemoryHistory(),
+    history: createWebHistory(),
     routes: routes,
 });

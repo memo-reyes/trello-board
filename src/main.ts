@@ -9,7 +9,6 @@ import AppButton from './components/AppButton.vue'
 const pinia = createPinia()
 pinia.use(({ store }) => {
     store.$subscribe((mutation, state) => {
-        console.log('STORE UPDATED')
         localStorage.setItem('board', JSON.stringify(state));
     }, { deep: true })
 })

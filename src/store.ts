@@ -7,7 +7,16 @@ const initialBoard: Board = localStorage.getItem('board') ? JSON.parse(localStor
 
 export const useBoardStore = defineStore('board', () => {
     const board: Ref<Board> = ref(initialBoard);
+    const getTask = (id: string) => {
+        for (const column of board.value.columns) {
+            for (const task of column.tasks) {
+                if(task.id === id) {
+                    return task
+                }
+            }
+        }
+    }
 
-    return { board };
+    return { board, getTask };
 });
 
