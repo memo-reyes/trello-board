@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+body {
+    @apply h-dvh;
+}
+
+#app {
+    font-family: sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-align: center;
+    height: 100%;
+}
+
+.container {
+    @apply w-full max-w-7xl px-4;
+}
