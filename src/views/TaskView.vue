@@ -2,6 +2,7 @@
     <div class="task-view">
         <div class="flex flex-col grow items-start justify-between px-4">
             {{ task?.name }}
+            <textarea :value="task?.description" class="relative bg-transparent px-2 border-none mt-2 h-64 leading-normal resize-none"></textarea>
         </div>
     </div>
 </template>

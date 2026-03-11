@@ -8,7 +8,7 @@ const board: Board = {
             name: 'todo',
             tasks: [
                 {
-                    description: '',
+                    description: 'This is a dummy description',
                     name: 'first task',
                     id: uuid(),
                     userAssigned: null

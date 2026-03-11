@@ -10,6 +10,7 @@
                         </span>
                         <p v-if="task.description" class="w-full flex-no-shrink text-sm mb-0">{{ task.description }}</p>
                     </div>
+                    <input type="text" class="block p-2 w-full bg-transparent" placeholder="+ enter new task" @keyup.enter="createTask($event, column.tasks)">
                 </div>
             </div>
         </div>
@@ -25,6 +26,7 @@ import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useBoardStore } from '@/store'
 import { useRoute, useRouter } from 'vue-router'
+import type { Task } from '@/interfaces/task.interface'
 
 const store = useBoardStore()
 const route = useRoute()
@@ -35,6 +37,12 @@ const isTaskOpen = computed(() => {
 })
 
 const { board } = storeToRefs(store)
+
+function createTask(e: Event, tasks: Array<Task>) {
+    const inputElement = e.target as HTMLInputElement;
+    const value = inputElement.value;
+    store.createTask(tasks, value);
+}
 
 </script>
 

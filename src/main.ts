@@ -9,7 +9,7 @@ import AppButton from './components/AppButton.vue'
 const pinia = createPinia()
 pinia.use(({ store }) => {
     store.$subscribe((mutation, state) => {
-        localStorage.setItem('board', JSON.stringify(state));
+        localStorage.setItem('board', JSON.stringify(state.board));
     }, { deep: true })
 })
 
