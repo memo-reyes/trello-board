@@ -1,8 +1,8 @@
 <template>
     <div class="task-view">
         <div class="flex flex-col grow items-start justify-between px-4">
-            {{ task?.name }}
-            <textarea :value="task?.description" class="relative bg-transparent px-2 border-none mt-2 h-64 leading-normal resize-none"></textarea>
+            <input type="text" class="w-full p-2 mr-2 grow text-xl font-bold" :value="task?.name" @change="updateTaskProperty($event, 'name')">
+            <textarea :value="task?.description" class="w-full relative bg-transparent px-2 border-none mt-2 h-64 leading-normal resize-none" @change="updateTaskProperty($event, 'description')"></textarea>
         </div>
     </div>
 </template>
@@ -16,6 +16,12 @@ const route = useRoute()
 
 const id = route.params.id! as string
 const task = store.getTask(id)
+
+function updateTaskProperty(e: Event, key: 'name' | 'description') {
+    const inputElement = e.target as HTMLInputElement;
+    const value = inputElement.value;
+    store.updateTask(task!, key, value);
+}
 
 </script>
 

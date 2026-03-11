@@ -1,16 +1,18 @@
 <template>
     <div class="board">
-        <div class="flex flex-row items-start">
-            <div v-for="column in board.columns" :key="column.name" class="column">
-                <div class="flex items-center mb-2 font-bold">{{ column.name }}</div>
-                <div class="list-reset">
-                    <div class="task" v-for="task in column.tasks" :key="task.id">
-                        <span class="w-full flex-no-shrink font-bold">
-                            <router-link :to="{name: 'task', params: {id: task.id}}">{{ task.name }}</router-link>
-                        </span>
-                        <p v-if="task.description" class="w-full flex-no-shrink text-sm mb-0">{{ task.description }}</p>
+        <div class="w-full max-w-full overflow-x-scroll pb-10 px-1">
+            <div class="flex flex-row items-start">
+                <div v-for="(column, columnIndex) in board.columns" :key="column.name" class="column" @drop="moveTask($event, column.tasks)" @dragover.prevent @dragenter.prevent>
+                    <div class="flex items-center mb-2 font-bold">{{ column.name }}</div>
+                    <div class="list-reset">
+                        <div class="task" v-for="(task, taskIndex) in column.tasks" :key="task.id" draggable="true" @dragstart="pickupTask($event, taskIndex, columnIndex)">
+                            <span class="w-full flex-no-shrink font-bold">
+                                <router-link :to="{name: 'task', params: {id: task.id}}">{{ task.name }}</router-link>
+                            </span>
+                            <p v-if="task.description" class="w-full flex-no-shrink text-sm mb-0">{{ task.description }}</p>
+                        </div>
+                        <input type="text" class="block p-2 w-full bg-transparent" placeholder="+ enter new task" @keyup.enter="createTask($event, column.tasks)">
                     </div>
-                    <input type="text" class="block p-2 w-full bg-transparent" placeholder="+ enter new task" @keyup.enter="createTask($event, column.tasks)">
                 </div>
             </div>
         </div>
@@ -39,9 +41,26 @@ const isTaskOpen = computed(() => {
 const { board } = storeToRefs(store)
 
 function createTask(e: Event, tasks: Array<Task>) {
-    const inputElement = e.target as HTMLInputElement;
-    const value = inputElement.value;
-    store.createTask(tasks, value);
+    const inputElement = e.target as HTMLInputElement
+    const value = inputElement.value
+    store.createTask(tasks, value)
+    inputElement.value = ''
+}
+
+function pickupTask(e: DragEvent, taskIndex: number, fromColumnIndex: number) {
+    e.dataTransfer!.effectAllowed! = 'move'
+    e.dataTransfer!.dropEffect! = 'move'
+
+    e.dataTransfer!.setData('task-index', `${taskIndex}`)
+    e.dataTransfer!.setData('from-column-index', `${fromColumnIndex}`)
+}
+
+function moveTask(e: DragEvent, toTasks: Array<Task>) {
+    const fromColumnIndex: number = +e.dataTransfer!.getData('from-column-index')
+    const fromTasks: Array<Task> = board.value.columns[fromColumnIndex]!.tasks
+    const taskIndex: number = +e.dataTransfer!.getData('task-index')
+    
+    store.moveTask(fromTasks, toTasks, taskIndex)
 }
 
 </script>
@@ -59,7 +78,7 @@ function createTask(e: Event, tasks: Array<Task>) {
 }
 
 .board {
-    @apply p-4 bg-indigo-800 h-full overflow-auto;
+    @apply p-4 bg-indigo-800 h-full;
 }
 
 .task-bg {

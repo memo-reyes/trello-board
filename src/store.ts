@@ -8,7 +8,8 @@ import type { Task } from './interfaces/task.interface';
 const initialBoard: Board = localStorage.getItem('board') ? JSON.parse(localStorage.getItem('board')!) : defaultBoard
 
 export const useBoardStore = defineStore('board', () => {
-    const board: Ref<Board> = ref(initialBoard);
+    const board: Ref<Board> = ref(initialBoard)
+
     const getTask = (id: string) => {
         for (const column of board.value.columns) {
             for (const task of column.tasks) {
@@ -19,7 +20,7 @@ export const useBoardStore = defineStore('board', () => {
         }
     }
 
-    const createTask = (tasks: Array<Task>, name: string) => {
+    function createTask (tasks: Array<Task>, name: string)  {
         tasks.push({
             id: uuid(),
             name: name,
@@ -28,6 +29,17 @@ export const useBoardStore = defineStore('board', () => {
         })
     }
 
-    return { board, getTask, createTask };
-});
+    function updateTask(task: Task, key: 'name' | 'description', value: string) {
+        task[key] = value;
+    }
+
+    function moveTask(fromTasks: Array<Task>, toTasks: Array<Task>, taskIndex: number) {
+        const taskToMove = fromTasks.splice(taskIndex, 1)[0];
+        if(taskToMove) {
+            toTasks.push(taskToMove);
+        }
+    }
+
+    return { board, getTask, createTask, updateTask, moveTask };
+})
 
