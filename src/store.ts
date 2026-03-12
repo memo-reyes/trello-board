@@ -4,6 +4,7 @@ import defaultBoard from './default-board'
 import { type Board } from './interfaces/board.interface';
 import { uuid } from './utils';
 import type { Task } from './interfaces/task.interface';
+import type { Column } from './interfaces/column.interface';
 
 const initialBoard: Board = localStorage.getItem('board') ? JSON.parse(localStorage.getItem('board')!) : defaultBoard
 
@@ -40,6 +41,12 @@ export const useBoardStore = defineStore('board', () => {
         }
     }
 
-    return { board, getTask, createTask, updateTask, moveTask };
+    function moveColumn (fromColumnIndex: number, toColumnIndex: number) {
+        const columnList = board.value.columns
+        const columnToMove: Column = columnList.splice(fromColumnIndex, 1)[0]!
+        columnList.splice(toColumnIndex, 0, columnToMove)
+    }
+
+    return { board, getTask, createTask, updateTask, moveTask, moveColumn };
 })
 

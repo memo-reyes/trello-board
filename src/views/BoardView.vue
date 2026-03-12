@@ -2,7 +2,7 @@
     <div class="board">
         <div class="w-full max-w-full overflow-x-scroll pb-10 px-1">
             <div class="flex flex-row items-start">
-                <div v-for="(column, columnIndex) in board.columns" :key="column.name" class="column" @drop="moveTask($event, column.tasks)" @dragover.prevent @dragenter.prevent>
+                <div v-for="(column, columnIndex) in board.columns" :key="column.name" class="column" draggable="true" @dragstart.self="pickupColumn($event, columnIndex)" @drop="moveTaskOrColumn($event, column.tasks, columnIndex)" @dragover.prevent @dragenter.prevent>
                     <div class="flex items-center mb-2 font-bold">{{ column.name }}</div>
                     <div class="list-reset">
                         <div class="task" v-for="(task, taskIndex) in column.tasks" :key="task.id" draggable="true" @dragstart="pickupTask($event, taskIndex, columnIndex)">
@@ -53,6 +53,17 @@ function pickupTask(e: DragEvent, taskIndex: number, fromColumnIndex: number) {
 
     e.dataTransfer!.setData('task-index', `${taskIndex}`)
     e.dataTransfer!.setData('from-column-index', `${fromColumnIndex}`)
+    e.dataTransfer!.setData('type', 'task')
+}
+
+function moveTaskOrColumn(e: DragEvent, toTasks: Array<Task>, toColumnIndex: number) {
+    const type: string = e.dataTransfer!.getData('type')
+
+    if(type === 'task') {
+        moveTask(e, toTasks)
+    } else {
+        moveColumn(e, toColumnIndex)
+    }
 }
 
 function moveTask(e: DragEvent, toTasks: Array<Task>) {
@@ -61,6 +72,19 @@ function moveTask(e: DragEvent, toTasks: Array<Task>) {
     const taskIndex: number = +e.dataTransfer!.getData('task-index')
     
     store.moveTask(fromTasks, toTasks, taskIndex)
+}
+
+function moveColumn(e: DragEvent, toColumnIndex: number) {
+    const fromColumnIndex: number = +e.dataTransfer!.getData('from-column-index')
+    store.moveColumn(fromColumnIndex, toColumnIndex)
+}
+
+function pickupColumn(e: DragEvent, columnIndex: number) {
+    e.dataTransfer!.effectAllowed! = 'move'
+    e.dataTransfer!.dropEffect! = 'move'
+
+    e.dataTransfer!.setData('from-column-index', `${columnIndex}`)
+    e.dataTransfer!.setData('type', 'column')
 }
 
 </script>
