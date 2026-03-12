@@ -14,6 +14,10 @@
                         <input type="text" class="block p-2 w-full bg-transparent" placeholder="+ enter new task" @keyup.enter="createTask($event, column.tasks)">
                     </div>
                 </div>
+
+                <div class="column flex">
+                    <input class="p-2 mr-2 grow" type="text" placeholder="New column name" v-model="newColumnName" @keyup.enter="createColumn">
+                </div>
             </div>
         </div>
 
@@ -24,12 +28,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useBoardStore } from '@/store'
 import { useRoute, useRouter } from 'vue-router'
 import type { Task } from '@/interfaces/task.interface'
 
+const newColumnName = ref('')
 const store = useBoardStore()
 const route = useRoute()
 const router = useRouter()
@@ -89,6 +94,11 @@ function pickupColumn(e: DragEvent, columnIndex: number) {
 
     e.dataTransfer!.setData('from-column-index', `${columnIndex}`)
     e.dataTransfer!.setData('type', 'column')
+}
+
+function createColumn() {
+    store.createColumn(newColumnName.value)
+    newColumnName.value = ''
 }
 
 </script>

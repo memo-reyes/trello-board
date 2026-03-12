@@ -41,12 +41,19 @@ export const useBoardStore = defineStore('board', () => {
         }
     }
 
-    function moveColumn (fromColumnIndex: number, toColumnIndex: number) {
+    function moveColumn(fromColumnIndex: number, toColumnIndex: number) {
         const columnList = board.value.columns
         const columnToMove: Column = columnList.splice(fromColumnIndex, 1)[0]!
         columnList.splice(toColumnIndex, 0, columnToMove)
     }
 
-    return { board, getTask, createTask, updateTask, moveTask, moveColumn };
+    function createColumn(name: string) {
+        board.value.columns.push({
+            name: name,
+            tasks: []
+        })
+    }
+
+    return { board, getTask, createTask, updateTask, moveTask, moveColumn, createColumn };
 })
 
