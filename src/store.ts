@@ -21,13 +21,18 @@ export const useBoardStore = defineStore('board', () => {
         }
     }
 
-    function createTask (tasks: Array<Task>, name: string)  {
+    function createTask(tasks: Array<Task>, name: string)  {
         tasks.push({
             id: uuid(),
             name: name,
             description: '',
             userAssigned: null
         })
+    }
+
+    function deleteTask(columnIndex: number, taskIndex: number) {
+        const tasks = board.value.columns[columnIndex]!.tasks;
+        tasks.splice(taskIndex, 1);
     }
 
     function updateTask(task: Task, key: 'name' | 'description', value: string) {
@@ -54,6 +59,11 @@ export const useBoardStore = defineStore('board', () => {
         })
     }
 
-    return { board, getTask, createTask, updateTask, moveTask, moveColumn, createColumn };
+    function deleteColumn(columnIndex: number) {
+        const columnList = board.value.columns
+        columnList.splice(columnIndex, 1)
+    }
+
+    return { board, getTask, createTask, updateTask, moveTask, deleteTask, moveColumn, createColumn, deleteColumn }
 })
 

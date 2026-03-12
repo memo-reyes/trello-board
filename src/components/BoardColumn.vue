@@ -1,6 +1,9 @@
 <template>
     <div :key="columnIndex" class="column" draggable="true" @dragstart.self="pickupColumn($event, columnIndex)" @drop.stop="moveTaskOrColumn($event, column.tasks, columnIndex)" @dragover.prevent @dragenter.prevent>
-        <div class="flex items-center mb-2 font-bold">{{ column.name }}</div>
+        <div class="flex items-center justify-between mb-2 font-bold">
+            <span>{{ column.name }}</span>
+            <TrashIcon @click.prevent="deleteColumn(columnIndex)" class="cursor-pointer" />
+        </div>
         <div class="list-reset">
             <template v-for="(task, taskIndex) in column.tasks">
                 <ColumnTask :task="task" :column="column" :task-index="taskIndex" :column-index="columnIndex" />
@@ -11,9 +14,11 @@
 </template>
 
 <script setup lang="ts">
+import { useBoardStore } from '@/store'
 import { useBoard } from '@/composables/board'
 import ColumnTask from '@/components/ColumnTask.vue'
 import { useDraggable } from '@/composables/draggable'
+import TrashIcon from '@/components/icons/TrashIcon.vue'
 import { type Column } from '@/interfaces/column.interface'
 
 interface Props {
@@ -21,9 +26,14 @@ interface Props {
     columnIndex: number;
 }
 
+const store = useBoardStore();
 const { column, columnIndex } = defineProps<Props>()
 const { createTask } = useBoard()
 const { pickupColumn, moveTaskOrColumn } = useDraggable()
+
+function deleteColumn(columnIndex: number) {
+    store.deleteColumn(columnIndex)
+}
 
 </script>
 
