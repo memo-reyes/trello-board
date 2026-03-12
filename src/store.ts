@@ -34,10 +34,10 @@ export const useBoardStore = defineStore('board', () => {
         task[key] = value;
     }
 
-    function moveTask(fromTasks: Array<Task>, toTasks: Array<Task>, taskIndex: number) {
-        const taskToMove = fromTasks.splice(taskIndex, 1)[0];
+    function moveTask(fromTasks: Array<Task>, toTasks: Array<Task>, fromTaskIndex: number, toTaskIndex: number) {
+        const taskToMove = fromTasks.splice(fromTaskIndex, 1)[0];
         if(taskToMove) {
-            toTasks.push(taskToMove);
+            toTasks.splice(toTaskIndex, 0, taskToMove);
         }
     }
 

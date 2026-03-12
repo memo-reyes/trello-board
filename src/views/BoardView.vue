@@ -2,10 +2,10 @@
     <div class="board">
         <div class="w-full max-w-full overflow-x-scroll pb-10 px-1">
             <div class="flex flex-row items-start">
-                <div v-for="(column, columnIndex) in board.columns" :key="column.name" class="column" draggable="true" @dragstart.self="pickupColumn($event, columnIndex)" @drop="moveTaskOrColumn($event, column.tasks, columnIndex)" @dragover.prevent @dragenter.prevent>
+                <div v-for="(column, columnIndex) in board.columns" :key="column.name" class="column" draggable="true" @dragstart.self="pickupColumn($event, columnIndex)" @drop.stop="moveTaskOrColumn($event, column.tasks, columnIndex)" @dragover.prevent @dragenter.prevent>
                     <div class="flex items-center mb-2 font-bold">{{ column.name }}</div>
                     <div class="list-reset">
-                        <div class="task" v-for="(task, taskIndex) in column.tasks" :key="task.id" draggable="true" @dragstart="pickupTask($event, taskIndex, columnIndex)">
+                        <div class="task" v-for="(task, taskIndex) in column.tasks" :key="task.id" draggable="true" @dragstart.self="pickupTask($event, taskIndex, columnIndex)" @drop.stop="moveTaskOrColumn($event, column.tasks, columnIndex, taskIndex)" @dragover.prevent @dragenter.prevent>
                             <span class="w-full flex-no-shrink font-bold">
                                 <router-link :to="{name: 'task', params: {id: task.id}}">{{ task.name }}</router-link>
                             </span>
@@ -39,7 +39,7 @@ const isTaskOpen = computed(() => {
 })
 
 const { board } = storeToRefs(store)
-
+8
 function createTask(e: Event, tasks: Array<Task>) {
     const inputElement = e.target as HTMLInputElement
     const value = inputElement.value
@@ -48,30 +48,33 @@ function createTask(e: Event, tasks: Array<Task>) {
 }
 
 function pickupTask(e: DragEvent, taskIndex: number, fromColumnIndex: number) {
+    console.log('Pick Up Task');
     e.dataTransfer!.effectAllowed! = 'move'
     e.dataTransfer!.dropEffect! = 'move'
 
-    e.dataTransfer!.setData('task-index', `${taskIndex}`)
+    e.dataTransfer!.setData('from-task-index', `${taskIndex}`)
     e.dataTransfer!.setData('from-column-index', `${fromColumnIndex}`)
     e.dataTransfer!.setData('type', 'task')
 }
 
-function moveTaskOrColumn(e: DragEvent, toTasks: Array<Task>, toColumnIndex: number) {
+function moveTaskOrColumn(e: DragEvent, toTasks: Array<Task>, toColumnIndex: number, toTaskIndex?: number) {
+    console.log('Move Task or Column');
     const type: string = e.dataTransfer!.getData('type')
 
     if(type === 'task') {
-        moveTask(e, toTasks)
+        moveTask(e, toTasks, toTaskIndex ? toTaskIndex : toTasks.length)
     } else {
         moveColumn(e, toColumnIndex)
     }
 }
 
-function moveTask(e: DragEvent, toTasks: Array<Task>) {
+function moveTask(e: DragEvent, toTasks: Array<Task>, toTaskIndex: number) {
+    console.log('Move Task', toTaskIndex);
     const fromColumnIndex: number = +e.dataTransfer!.getData('from-column-index')
     const fromTasks: Array<Task> = board.value.columns[fromColumnIndex]!.tasks
-    const taskIndex: number = +e.dataTransfer!.getData('task-index')
+    const fromTaskIndex: number = +e.dataTransfer!.getData('from-task-index')
     
-    store.moveTask(fromTasks, toTasks, taskIndex)
+    store.moveTask(fromTasks, toTasks, fromTaskIndex, toTaskIndex)
 }
 
 function moveColumn(e: DragEvent, toColumnIndex: number) {
@@ -80,6 +83,7 @@ function moveColumn(e: DragEvent, toColumnIndex: number) {
 }
 
 function pickupColumn(e: DragEvent, columnIndex: number) {
+    console.log('Pick Up Column');
     e.dataTransfer!.effectAllowed! = 'move'
     e.dataTransfer!.dropEffect! = 'move'
 
